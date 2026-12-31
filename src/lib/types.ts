@@ -12,6 +12,7 @@ export interface SessionUser {
 export interface SiteSettings {
   storeName?: string;
   discordInvite?: string;
+  discordWebhookUrl?: string;
   paypalEmail?: string;
   currency?: string;
 }
