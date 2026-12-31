@@ -1,3 +1,4 @@
+
 export type UserRole = "user" | "admin";
 
 export interface SessionUser {
@@ -6,6 +7,7 @@ export interface SessionUser {
   username: string;
   avatar: string;
   role: UserRole;
+  balance?: number;
 }
 
 export interface Product {
