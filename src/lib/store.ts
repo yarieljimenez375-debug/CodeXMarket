@@ -45,3 +45,20 @@ export function writeDb(db: DbSchema): void {
     // Serverless filesystem may be read-only; Supabase handles persistence in production
   }
 }
+
+export async function sendDiscordLog(message: string, webhookUrl?: string): Promise<void> {
+  const url =
+    webhookUrl ||
+    process.env.DISCORD_WEBHOOK_URL ||
+    process.env.DISCORD_LOG_WEBHOOK;
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: String(message || "").slice(0, 1900) }),
+    });
+  } catch {
+    // Ignore webhook network errors
+  }
+}
