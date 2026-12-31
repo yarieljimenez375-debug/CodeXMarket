@@ -51,6 +51,7 @@ export interface Coupon {
   code: string;
   discountPct: number;
   active: boolean;
+  uses?: number;
   createdAt?: string;
 }
 
