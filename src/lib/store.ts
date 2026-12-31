@@ -12,15 +12,29 @@ const DEFAULT_DB: DbSchema = {
   settings: {
     storeName: "CodexMarket",
     discordInvite: "https://discord.gg/cFWFFSZKM",
+    discordWebhookUrl: "",
     paypalEmail: "contacto.rdmanuel@gmail.com",
     currency: "USD",
   },
 };
 
+export interface DiscordEmbedField {
+  name: string;
+  value: string;
+  inline?: boolean;
+}
+
 export function readDb(): DbSchema {
   try {
     if (!fs.existsSync(DB_PATH)) {
-      return { ...DEFAULT_DB, products: [], plans: [], reviews: [], users: [] };
+      return {
+        ...DEFAULT_DB,
+        products: [],
+        plans: [],
+        reviews: [],
+        users: [],
+        settings: { ...DEFAULT_DB.settings },
+      };
     }
     const raw = fs.readFileSync(DB_PATH, "utf8");
     const parsed = JSON.parse(raw) as Partial<DbSchema>;
@@ -32,7 +46,14 @@ export function readDb(): DbSchema {
       settings: { ...DEFAULT_DB.settings, ...(parsed.settings || {}) },
     };
   } catch {
-    return { ...DEFAULT_DB, products: [], plans: [], reviews: [], users: [] };
+    return {
+      ...DEFAULT_DB,
+      products: [],
+      plans: [],
+      reviews: [],
+      users: [],
+      settings: { ...DEFAULT_DB.settings },
+    };
   }
 }
 
@@ -42,23 +63,49 @@ export function writeDb(db: DbSchema): void {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
   } catch {
-    // Serverless filesystem may be read-only; Supabase handles persistence in production
+    // En entornos serverless el filesystem puede ser de solo lectura; Supabase maneja la persistencia
   }
 }
 
-export async function sendDiscordLog(message: string, webhookUrl?: string): Promise<void> {
+export async function sendDiscordLog(
+  webhookUrl?: string,
+  title?: string,
+  description?: string,
+  fields?: DiscordEmbedField[]
+): Promise<void> {
   const url =
     webhookUrl ||
     process.env.DISCORD_WEBHOOK_URL ||
     process.env.DISCORD_LOG_WEBHOOK;
   if (!url) return;
+
+  const isEmbed =
+    typeof title === "string" ||
+    typeof description === "string" ||
+    Array.isArray(fields);
+
+  const payload = isEmbed
+    ? {
+        embeds: [
+          {
+            title: String(title || "CodexMarket Log"),
+            description: String(description || "").slice(0, 4000),
+            color: 0xe11d38,
+            fields: Array.isArray(fields) ? fields.slice(0, 25) : [],
+          },
+        ],
+      }
+    : {
+        content: String(webhookUrl || "").slice(0, 1900),
+      };
+
   try {
     await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: String(message || "").slice(0, 1900) }),
+      body: JSON.stringify(payload),
     });
   } catch {
-    // Ignore webhook network errors
+    // Ignorar fallos de red del webhook para no tumbar las rutas API
   }
 }
