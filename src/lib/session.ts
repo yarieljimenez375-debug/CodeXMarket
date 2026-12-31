@@ -45,6 +45,9 @@ export function getSessionUser(): SessionUser | null {
 
 export function isAdminSession(user: SessionUser | null, dbRole?: string): boolean {
   if (!user) return false;
+  if (process.env.OWNER_DISCORD_ID && user.discordId === process.env.OWNER_DISCORD_ID) {
+    return true;
+  }
   return (dbRole || user.role) === "admin";
 }
 
