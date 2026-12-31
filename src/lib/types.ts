@@ -46,10 +46,19 @@ export interface Review {
   createdAt: string;
 }
 
+export interface Coupon {
+  id?: string;
+  code: string;
+  discountPct: number;
+  active: boolean;
+  createdAt?: string;
+}
+
 export interface DbSchema {
   users: SessionUser[];
   products: Product[];
   plans: Plan[];
   reviews: Review[];
+  coupons: Coupon[];
   settings: SiteSettings;
 }
