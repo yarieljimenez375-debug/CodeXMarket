@@ -1,11 +1,13 @@
 
-import { createClient } from "@supabase/supabase-js";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
-export function getSupabaseAdmin() {
+export function getSupabaseAdmin(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!url || !key) return null;
+  if (!url || !key) {
+    throw new Error("Faltan las variables de entorno de Supabase.");
+  }
 
   return createClient(url, key, {
     auth: {
