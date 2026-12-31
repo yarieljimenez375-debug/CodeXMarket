@@ -1,0 +1,54 @@
+export type Role = "admin" | "client" | string;
+
+export interface SessionUser {
+  id: string;
+  discordId?: string;
+  username: string;
+  role: Role;
+  avatar?: string;
+  balance?: number;
+}
+
+export interface SiteSettings {
+  storeName?: string;
+  discordInvite?: string;
+  paypalEmail?: string;
+  currency?: string;
+}
+
+export interface Product {
+  id: string;
+  title: string;
+  category: string;
+  price: number;
+  description: string;
+  image?: string;
+  fileUrl?: string;
+  createdAt?: string;
+}
+
+export interface Plan {
+  id: string;
+  name: string;
+  price: number;
+  interval: string;
+  description: string;
+  features: string[];
+  active?: boolean;
+}
+
+export interface Review {
+  id: string;
+  author: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export interface DbSchema {
+  users: SessionUser[];
+  products: Product[];
+  plans: Plan[];
+  reviews: Review[];
+  settings: SiteSettings;
+}
