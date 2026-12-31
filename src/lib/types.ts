@@ -1,3 +1,4 @@
+
 export type Role = "admin" | "client" | string;
 
 export interface SessionUser {
@@ -55,11 +56,30 @@ export interface Coupon {
   createdAt?: string;
 }
 
+export interface Order {
+  id: string;
+  userId: string;
+  total: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface Subscription {
+  id: string;
+  userId: string;
+  planId?: string;
+  status: string;
+  createdAt?: string;
+  expiresAt?: string;
+}
+
 export interface DbSchema {
   users: SessionUser[];
   products: Product[];
   plans: Plan[];
   reviews: Review[];
   coupons: Coupon[];
+  orders: Order[];
+  subscriptions: Subscription[];
   settings: SiteSettings;
 }
